@@ -9,7 +9,11 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
       MYSQL_DATABASE: ${DB_NAME:-gomdon_chiabill}
     ports:
+<<<<<<< HEAD
       - "3307:3306"
+=======
+      - "3306:3306"
+>>>>>>> 66816887be5bbcea3f2ce826e474a6f3e7c10223
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
