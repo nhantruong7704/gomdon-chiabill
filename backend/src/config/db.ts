@@ -7,6 +7,13 @@ export const pool = mysql.createPool({
   user: env.db.user,
   password: env.db.password,
   database: env.db.database,
+
+  ssl: env.db.ssl
+    ? {
+        minVersion: "TLSv1.2",
+      }
+    : undefined,
+
   allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
@@ -17,6 +24,7 @@ export const pool = mysql.createPool({
 
 export async function checkDbConnection(): Promise<void> {
   const connection = await pool.getConnection();
+
   try {
     await connection.ping();
   } finally {
