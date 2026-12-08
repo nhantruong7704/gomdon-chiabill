@@ -1,6 +1,6 @@
 import mysql from "mysql2/promise";
 import { env } from "./env.js";
-
+console.log("TiDB TLS enabled:", env.db.ssl);
 export const pool = mysql.createPool({
   host: env.db.host,
   port: env.db.port,
