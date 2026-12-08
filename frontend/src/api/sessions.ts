@@ -2,15 +2,18 @@ import type {
   OrderSession,
   SessionDetailsResponse,
   SplitMethod,
-} from '../types/session';
-
-const BASE_URL = '/api/sessions';
+} from "../types/session";
+const rawApiUrl = (
+  import.meta as unknown as { env?: Record<string, string | undefined> }
+).env?.VITE_API_URL;
+const API_ORIGIN = (rawApiUrl ?? "").trim().replace(/\/+$/, "");
+const BASE_URL = `${API_ORIGIN}/api/sessions`;
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(options?.headers ?? {}),
     },
   });
@@ -21,7 +24,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.error || 'Có lỗi xảy ra');
+    throw new Error(data.error || "Có lỗi xảy ra");
   }
   return data as T;
 }
@@ -37,7 +40,7 @@ export const sessionsApi = {
     bankAccount?: string;
   }) =>
     request<{ session: OrderSession; hostToken: string }>(BASE_URL, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(payload),
     }),
 
@@ -52,16 +55,16 @@ export const sessionsApi = {
       note?: string;
       unitPrice: number;
       quantity: number;
-    }
+    },
   ) =>
     request<{ id: number }>(`${BASE_URL}/${code}/items`, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(payload),
     }),
 
   deleteItem: (code: string, itemId: number) =>
     request<void>(`${BASE_URL}/${code}/items/${itemId}`, {
-      method: 'DELETE',
+      method: "DELETE",
     }),
 
   lock: (
@@ -71,29 +74,32 @@ export const sessionsApi = {
       shippingFee: number;
       discountAmount: number;
       splitMethod: SplitMethod;
-    }
+    },
   ) =>
     request<SessionDetailsResponse>(`${BASE_URL}/${code}/lock`, {
-      method: 'POST',
-      headers: { 'x-host-token': hostToken },
+      method: "POST",
+      headers: { "x-host-token": hostToken },
       body: JSON.stringify(payload),
     }),
 
   unlock: (code: string, hostToken: string) =>
     request<SessionDetailsResponse>(`${BASE_URL}/${code}/unlock`, {
-      method: 'POST',
-      headers: { 'x-host-token': hostToken },
+      method: "POST",
+      headers: { "x-host-token": hostToken },
     }),
 
   updatePayment: (
     code: string,
     paymentId: number,
     hostToken: string,
-    isPaid: boolean
+    isPaid: boolean,
   ) =>
-    request<SessionDetailsResponse>(`${BASE_URL}/${code}/payments/${paymentId}`, {
-      method: 'PATCH',
-      headers: { 'x-host-token': hostToken },
-      body: JSON.stringify({ isPaid }),
-    }),
+    request<SessionDetailsResponse>(
+      `${BASE_URL}/${code}/payments/${paymentId}`,
+      {
+        method: "PATCH",
+        headers: { "x-host-token": hostToken },
+        body: JSON.stringify({ isPaid }),
+      },
+    ),
 };
